@@ -1,0 +1,10 @@
+ID,Module,Title,Preconditions,Steps,Expected Result
+"TC-01,Authentication,Successful login with valid credentials,User is registered and on the login page,""1. Enter valid email"
+2. Enter valid password
+"3. Click the """"Login"""" button"",User is redirected to the personal dashboard"
+"TC-02,Authentication,Login with invalid password,User is on the login page,""1. Enter valid email"
+2. Enter incorrect password
+"3. Click the """"Login"""" button"",Error message """"Invalid email or password"""" is displayed"
+"TC-03,Password Recovery,Request password reset link,User is registered and on the login page,""1. Click """"Forgot password?"""" link"
+2. Enter registered email
+"3. Click """"Send link"""" button"",Confirmation message is shown and reset email is sent"
