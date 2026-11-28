@@ -13,7 +13,7 @@ function loadCSV(fileName) {
   statusMessage.style.display = 'block';
   statusMessage.textContent = `Loading ${fileName}...`;
 
-  Papa.parse(`${fileName}?v=${Date.now()}`, {
+  Papa.parse(`./${fileName}?v=${Date.now()}`, {
     download: true,
     header: true,
     skipEmptyLines: true,
