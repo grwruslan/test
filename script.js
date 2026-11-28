@@ -8,29 +8,20 @@ let workbook = null;
 let currentRows = [];
 let currentHeaders = [];
 
-function ensureXLSXLoaded() {
-  if (typeof window.XLSX !== 'undefined') {
-    return Promise.resolve();
-  }
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://unpkg.com';
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load XLSX library from CDN'));
-    document.head.appendChild(script);
-  });
-}
-
 async function loadExcel(fileName) {
   statusMessage.style.display = 'block';
   statusMessage.textContent = `Loading ${fileName}...`;
 
   try {
-    await ensureXLSXLoaded();
+    if (typeof window.XLSX === 'undefined') {
+      throw new Error('Local file xlsx.full.min.js is missing or not loaded');
+    }
+
     const response = await fetch(`./${fileName}?v=${Date.now()}`);
     if (!response.ok) {
       throw new Error(`HTTP ${response.status} (${fileName} not found)`);
     }
+
     const arrayBuffer = await response.arrayBuffer();
     workbook = window.XLSX.read(arrayBuffer, { type: 'array' });
 
