@@ -228,6 +228,12 @@ function loadSheet(sheetName) {
   renderTable(currentHeaders, currentRows);
 }
 
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
 function formatCell(text) {
   if (text === null || text === undefined) return '';
   const clean = String(text).trim();
@@ -245,16 +251,28 @@ function formatCell(text) {
   };
 
   if (badges[lower]) {
-    return `<span class="badge ${badges[lower]}">${clean}</span>`;
+    return `<span class="badge ${badges[lower]}">${escapeHtml(clean)}</span>`;
   }
 
-  const div = document.createElement('div');
-  div.textContent = clean;
-  return div.innerHTML;
+  const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+  const isNumberedList = lines.length > 1 && lines.some(l => /^\d+[\.\)]\s+/.test(l));
+
+  if (isNumberedList) {
+    const itemsHtml = lines.map(line => {
+      const match = line.match(/^(\d+[\.\)])\s+(.*)$/);
+      if (match) {
+        return `<div class="step-item"><span class="step-num">${escapeHtml(match[1])}</span><span class="step-text">${escapeHtml(match[2])}</span></div>`;
+      }
+      return `<div class="step-item"><span class="step-text">${escapeHtml(line)}</span></div>`;
+    }).join('');
+    return `<div class="step-list">${itemsHtml}</div>`;
+  }
+
+  return escapeHtml(clean);
 }
 
 function renderTable(headers, rows) {
-  tableHead.innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+  tableHead.innerHTML = `<tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
 
   if (rows.length === 0) {
     tableBody.innerHTML = `<tr><td colspan="${headers.length}" style="text-align:center; color:#6b7280;">No matching records found</td></tr>`;
