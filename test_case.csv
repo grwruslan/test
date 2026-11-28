@@ -1,0 +1,23 @@
+ID,Module,Title,Preconditions,Steps,Expected Result,Priority,Status
+"TC-01,Authentication,Successful login with valid credentials,User is registered and on the login page,""1. Enter valid email"
+2. Enter valid password
+"3. Click the """"Login"""" button"",User is redirected to the personal dashboard,High,Pass"
+"TC-02,Authentication,Login with invalid password,User is on the login page,""1. Enter valid email"
+2. Enter incorrect password
+"3. Click the """"Login"""" button"",Error message """"Invalid email or password"""" is displayed,High,Pass"
+"TC-03,Authentication,Login with empty required fields,User is on the login page,""1. Leave email and password fields empty"
+"2. Click the """"Login"""" button"",Validation errors are displayed under both fields,Medium,Pass"
+"TC-04,Password Recovery,Request password reset link,User is registered and on the login page,""1. Click """"Forgot password?"""" link"
+2. Enter registered email
+"3. Click """"Send link"""" button"",Confirmation message is shown and reset email is sent,Medium,Pass"
+"TC-05,Registration,New user registration with valid data,User is on the registration page,""1. Fill in Name, Email, and Password"
+2. Accept Terms of Service checkbox
+"3. Click """"Sign Up"""" button"",Account is created and confirmation email is sent,High,Pass"
+"TC-06,Registration,Registration with already existing email,Email is already registered in the system,""1. Enter existing email address"
+2. Fill in other required fields
+"3. Click """"Sign Up"""" button"",Error message """"Email is already in use"""" is displayed,Medium,Fail"
+"TC-07,User Profile,Update profile display name,User is logged in and on Profile Settings page,""1. Clear the """"Display Name"""" input field"
+2. Enter new valid name
+"3. Click """"Save Changes"""" button"",Success notification appears and new name is saved,Low,Pass"
+"TC-08,Search,Search items by valid keyword,User is on the main catalog page,""1. Enter existing product name into search bar"
+"2. Press Enter or click Search icon"",Relevant items matching the keyword are displayed,Medium,Pass"
