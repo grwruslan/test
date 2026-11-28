@@ -12,21 +12,17 @@
     <header class="header">
       <div>
         <h1>QA Test Documentation</h1>
-        <p class="subtitle">Project test artifacts generated from CSV</p>
+        <p class="subtitle">Project test artifacts generated from Excel (.xlsx)</p>
       </div>
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="Search by ID, module, step...">
       </div>
     </header>
 
-    <nav class="tabs" id="tabs">
-      <button class="tab-btn active" data-file="test_cases.csv">Test Cases</button>
-      <button class="tab-btn" data-file="checklist.csv">Checklist</button>
-      <button class="tab-btn" data-file="test_design.csv">Test Design</button>
-    </nav>
+    <nav class="tabs" id="tabs"></nav>
 
     <main class="table-wrapper">
-      <div id="statusMessage" class="status-msg">Loading data...</div>
+      <div id="statusMessage" class="status-msg">Loading Excel file...</div>
       <table id="dataTable">
         <thead id="tableHead"></thead>
         <tbody id="tableBody"></tbody>
