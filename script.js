@@ -8,17 +8,31 @@ let workbook = null;
 let currentRows = [];
 let currentHeaders = [];
 
+function ensureXLSXLoaded() {
+  if (typeof window.XLSX !== 'undefined') {
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com';
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Failed to load XLSX library from CDN'));
+    document.head.appendChild(script);
+  });
+}
+
 async function loadExcel(fileName) {
   statusMessage.style.display = 'block';
   statusMessage.textContent = `Loading ${fileName}...`;
 
   try {
+    await ensureXLSXLoaded();
     const response = await fetch(`./${fileName}?v=${Date.now()}`);
     if (!response.ok) {
       throw new Error(`HTTP ${response.status} (${fileName} not found)`);
     }
     const arrayBuffer = await response.arrayBuffer();
-    workbook = XLSX.read(arrayBuffer, { type: 'array' });
+    workbook = window.XLSX.read(arrayBuffer, { type: 'array' });
 
     if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
       statusMessage.textContent = 'Excel file has no sheets.';
@@ -26,7 +40,7 @@ async function loadExcel(fileName) {
     }
 
     renderTabs(workbook.SheetNames);
-    loadSheet(workbook.SheetNames);
+    loadSheet(workbook.SheetNames[0]);
   } catch (err) {
     statusMessage.textContent = `Error: ${err.message}`;
   }
@@ -48,7 +62,7 @@ function renderTabs(sheetNames) {
 }
 
 function mergeMultiRowRecords(rawData, headers) {
-  const firstCol = headers;
+  const firstCol = headers[0];
   const merged = [];
   let current = null;
 
@@ -78,7 +92,7 @@ function loadSheet(sheetName) {
   tableBody.innerHTML = '';
 
   const sheet = workbook.Sheets[sheetName];
-  const rawData = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+  const rawData = window.XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
   if (!rawData || rawData.length === 0) {
     statusMessage.style.display = 'block';
@@ -87,7 +101,7 @@ function loadSheet(sheetName) {
   }
 
   statusMessage.style.display = 'none';
-  currentHeaders = Object.keys(rawData);
+  currentHeaders = Object.keys(rawData[0]);
   currentRows = mergeMultiRowRecords(rawData, currentHeaders);
   renderTable(currentHeaders, currentRows);
 }
