@@ -1,3 +1,4 @@
+@'
 ID,Module,Title,Preconditions,Steps,Expected Result
 "TC-01,Authentication,Successful login with valid credentials,User is registered and on the login page,""1. Enter valid email"
 2. Enter valid password
@@ -8,3 +9,4 @@ ID,Module,Title,Preconditions,Steps,Expected Result
 "TC-03,Password Recovery,Request password reset link,User is registered and on the login page,""1. Click """"Forgot password?"""" link"
 2. Enter registered email
 "3. Click """"Send link"""" button"",Confirmation message is shown and reset email is sent"
+'@ | Set-Content -Path D:\Test2\test_cases.csv -Encoding UTF8
