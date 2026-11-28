@@ -7,30 +7,82 @@ const tabButtons = document.querySelectorAll('.tab-btn');
 let currentRows = [];
 let currentHeaders = [];
 
-function loadCSV(fileName) {
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const nextChar = text[i + 1];
+
+    if (char === '"') {
+      if (inQuotes && nextChar === '"') {
+        cell += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === ',' && !inQuotes) {
+      row.push(cell);
+      cell = '';
+    } else if ((char === '\r' || char === '\n') && !inQuotes) {
+      if (char === '\r' && nextChar === '\n') i++;
+      row.push(cell);
+      if (row.some(c => c.trim() !== '')) rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += char;
+    }
+  }
+
+  if (cell !== '' || row.length > 0) {
+    row.push(cell);
+    if (row.some(c => c.trim() !== '')) rows.push(row);
+  }
+
+  if (rows.length === 0) return { headers: [], data: [] };
+
+  const headers = rows[0].map(h => h.replace(/^\uFEFF/, '').trim());
+  const data = rows.slice(1).map(r => {
+    const obj = {};
+    headers.forEach((h, idx) => {
+      obj[h] = r[idx] || '';
+    });
+    return obj;
+  });
+
+  return { headers, data };
+}
+
+async function loadCSV(fileName) {
   tableHead.innerHTML = '';
   tableBody.innerHTML = '';
   statusMessage.style.display = 'block';
   statusMessage.textContent = `Loading ${fileName}...`;
 
-  Papa.parse(`./${fileName}?v=${Date.now()}`, {
-    download: true,
-    header: true,
-    skipEmptyLines: true,
-    complete: function(results) {
-      if (!results.data || results.data.length === 0) {
-        statusMessage.textContent = `File "${fileName}" is empty or not created yet.`;
-        return;
-      }
-      statusMessage.style.display = 'none';
-      currentHeaders = results.meta.fields || Object.keys(results.data);
-      currentRows = results.data;
-      renderTable(currentHeaders, currentRows);
-    },
-    error: function() {
-      statusMessage.textContent = `File "${fileName}" not found in the repository.`;
+  try {
+    const response = await fetch(`./${fileName}?v=${Date.now()}`);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} (${fileName} not found)`);
     }
-  });
+    const text = await response.text();
+    const parsed = parseCSV(text);
+
+    if (parsed.data.length === 0) {
+      statusMessage.textContent = `File "${fileName}" is empty.`;
+      return;
+    }
+
+    statusMessage.style.display = 'none';
+    currentHeaders = parsed.headers;
+    currentRows = parsed.data;
+    renderTable(currentHeaders, currentRows);
+  } catch (err) {
+    statusMessage.textContent = `Error: ${err.message}`;
+  }
 }
 
 function formatCell(text) {
